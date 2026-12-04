@@ -42,7 +42,8 @@ unsigned, so SmartScreen may ask for confirmation.
 ## Run on Omarchy Linux
 
 Omarchy is Arch Linux with Hyprland. The AppImage is the quickest path: it carries its own
-WebKitGTK, so nothing needs to be installed except FUSE 2 for mounting.
+WebKitGTK, GTK and GStreamer, so the only package an Omarchy install may lack is FUSE 2 for
+mounting. It still uses the desktop's X11/Wayland, font and GL libraries.
 
 ```bash
 mkdir -p ~/Applications && cd ~/Applications
@@ -64,14 +65,21 @@ engine and needs `webkit2gtk-4.1`, `gtk3` and `libsoup3`.
 
 ### Window handling on Hyprland
 
-Poetry draws its own title bar, so the compositor does not add one. Hyprland's default binds move
-and resize undecorated windows:
+Poetry draws its own title bar. On a tiling workspace it opens as a normal tiled window, and its
+title bar is the only chrome. `Super` + left-drag moves a window and `Super` + right-drag resizes
+it (Hyprland's default binds).
 
-- `Super` + left-drag moves the window.
-- `Super` + right-drag resizes it.
-- The title bar's own Minimize, Maximize/Restore and Close buttons work.
+Floating windows are different: Omarchy 4.5 gives every window on a floating workspace its own
+themed title bar, and Omarchy 4.6 does the same for any floating window on any workspace. A
+floating Poetry therefore shows Omarchy's title bar above Poetry's own chrome. Use
+`Super` + `L` to cycle the workspace between tiling, scrolling and floating, or `Super` + `T` (4.6)
+to tile the focused window again, if you want only Poetry's title bar.
 
-Poetry is a normal toplevel, so any tiling or float rules you already use apply to it as well.
+The title bar's Close button works. Minimize does not work through Hyprland: Hyprland has no native
+minimize, so the request Poetry sends is ignored. On Omarchy 4.5 and newer, float the window and
+use Omarchy's own title-bar minimize button or `Super` + `M` to send it to the dock.
+Maximize/Restore also depends on the compositor's layout. Poetry is a normal toplevel, so your
+tiling and float rules apply to it.
 
 ### Troubleshooting on Linux
 
@@ -162,6 +170,8 @@ request hosts; it never decrypts TLS.
   Xvfb) but has not been exercised on a Wayland/Hyprland desktop yet.
 - The AppImage bundles WebKitGTK from the Ubuntu 22.04 build image, so it does not receive Arch's
   engine updates. Build from source to use Arch's WebKitGTK.
+- CI runs the AppImage with `APPIMAGE_EXTRACT_AND_RUN=1`, so it exercises the extracted payload;
+  the FUSE mount path itself is not covered by the automated runs.
 - Ad blocking is host-based with cosmetic rules. It is not a full MITM content blocker.
 - The Windows binary is unsigned.
 - Extensions use Poetry's local manifest format, not Chrome/Firefox extensions.
