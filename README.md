@@ -75,9 +75,9 @@ floating Poetry therefore shows Omarchy's title bar above Poetry's own chrome. U
 to tile the focused window again, if you want only Poetry's title bar.
 
 The title bar's Close button sends the standard close request. Minimize does not work through
-Hyprland: Hyprland has no native
-minimize, so the request Poetry sends is ignored. On Omarchy 4.5 and newer, float the window and
-use Omarchy's own title-bar minimize button or `Super` + `M` to send it to the dock.
+Hyprland: it has no native minimize, so the request Poetry sends is ignored. On Omarchy 4.5 and
+newer, float the window and use Omarchy's own title-bar minimize button or `Super` + `M` to send
+it to the dock.
 Maximize/Restore also depends on the compositor's layout. Poetry is a normal toplevel, so your
 tiling and float rules apply to it.
 
