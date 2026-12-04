@@ -130,8 +130,9 @@ cargo build --release --locked
 ```
 
 `--selftest` opens a local fixture page, checks the page webview, tab bridge, shields proxy,
-window controls and drag regions, then exits 0 or 1. CI runs the bundled AppImage under Xvfb for
-every Linux release.
+window controls and drag regions, then exits 0 or 1. CI runs the bundled AppImage under Xvfb on
+Ubuntu 22.04, then again inside an `archlinux:latest` container with GTK 3 installed and WebKitGTK
+taken from the AppImage itself.
 
 ## Keyboard shortcuts
 
@@ -157,8 +158,8 @@ request hosts; it never decrypts TLS.
 ## Known limitations
 
 - Beta software. The Windows build is verified with automated UI and real-input tests; the Linux
-  build is compile- and self-test-verified in CI (X11 under Xvfb) but has not been exercised on a
-  Wayland/Hyprland desktop yet.
+  build is compile- and self-test-verified in CI on Ubuntu 22.04 and Arch Linux (both X11 under
+  Xvfb) but has not been exercised on a Wayland/Hyprland desktop yet.
 - The AppImage bundles WebKitGTK from the Ubuntu 22.04 build image, so it does not receive Arch's
   engine updates. Build from source to use Arch's WebKitGTK.
 - Ad blocking is host-based with cosmetic rules. It is not a full MITM content blocker.
