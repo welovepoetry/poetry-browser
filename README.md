@@ -7,7 +7,7 @@ settings and an encrypted vault — in a local profile with no account, sync or 
 Poetry uses WebView2 on Windows. On Linux it uses WebKitGTK: the AppImage bundles its own copy so it
 runs out of the box, while a source build links against the system WebKitGTK.
 
-Status: **0.1.0 beta**. The Windows build is tested end to end. Linux builds are produced and
+Status: **0.1.0 beta**. The Windows build is tested end to end. The Linux AppImage is produced and
 self-tested by CI from the same source; Linux desktop integration is still young.
 
 ## Features
@@ -34,9 +34,8 @@ Grab the archive for your system from
 | --- | --- | --- |
 | Windows 10/11 x64 | `Poetry-*-windows-x64.zip` | WebView2 (ships with Windows) |
 | Linux x86_64 | `Poetry_*_amd64.AppImage` | Bundled WebKitGTK, GTK and GStreamer plugin |
-| Debian/Ubuntu x86_64 | `Poetry_*_amd64.deb` | system WebKitGTK 4.1, GTK 3, libsoup 3 |
 
-Every release also carries `SHA256SUMS-linux.txt` for the Linux builds. The Windows binary is
+Every release also carries `SHA256SUMS-linux.txt` for the AppImage. The Windows binary is
 unsigned, so SmartScreen may ask for confirmation.
 
 ## Run on Omarchy Linux
@@ -75,7 +74,8 @@ floating Poetry therefore shows Omarchy's title bar above Poetry's own chrome. U
 `Super` + `L` to cycle the workspace between tiling, scrolling and floating, or `Super` + `T` (4.6)
 to tile the focused window again, if you want only Poetry's title bar.
 
-The title bar's Close button works. Minimize does not work through Hyprland: Hyprland has no native
+The title bar's Close button sends the standard close request. Minimize does not work through
+Hyprland: Hyprland has no native
 minimize, so the request Poetry sends is ignored. On Omarchy 4.5 and newer, float the window and
 use Omarchy's own title-bar minimize button or `Super` + `M` to send it to the dock.
 Maximize/Restore also depends on the compositor's layout. Poetry is a normal toplevel, so your
@@ -107,12 +107,12 @@ cargo build --release --locked
 ./target/release/poetry
 ```
 
-To package it as an AppImage or a `.deb` instead, install the bundling helpers first:
+To package it as an AppImage instead, install the bundling helpers first:
 
 ```bash
 sudo pacman -S --needed patchelf fuse2
 cargo install tauri-cli --version "^2" --locked
-cargo tauri build --bundles appimage,deb
+cargo tauri build --bundles appimage
 ```
 
 ### Windows

@@ -17,7 +17,7 @@ env:
 
 jobs:
   build:
-    name: Build Linux bundles
+    name: Build the Linux AppImage
     runs-on: ubuntu-22.04
     steps:
       - name: Check out source
@@ -44,9 +44,9 @@ jobs:
         working-directory: src-tauri
         run: cargo build --release --locked
 
-      - name: Bundle AppImage and deb
+      - name: Bundle the AppImage
         working-directory: src-tauri
-        run: npx --yes @tauri-apps/cli@^2 build --bundles appimage,deb
+        run: npx --yes @tauri-apps/cli@^2 build --bundles appimage
 
       - name: Check the AppImage ships Tauri's media plugin
         working-directory: src-tauri
@@ -77,9 +77,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           (cd src-tauri/target/release/bundle/appimage && sha256sum *.AppImage) > dist/SHA256SUMS-linux.txt
-          (cd src-tauri/target/release/bundle/deb && sha256sum *.deb) >> dist/SHA256SUMS-linux.txt
           cp src-tauri/target/release/bundle/appimage/*.AppImage dist/
-          cp src-tauri/target/release/bundle/deb/*.deb dist/
           cat dist/SHA256SUMS-linux.txt
 
       - name: Keep build artifacts
@@ -144,5 +142,5 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           gh release upload "$TAG" \
-            dist/*.AppImage dist/*.deb dist/SHA256SUMS-linux.txt \
+            dist/*.AppImage dist/SHA256SUMS-linux.txt \
             --repo welovepoetry/poetry-browser --clobber
