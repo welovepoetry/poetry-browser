@@ -30,9 +30,11 @@ Grab the archive for your system from
 
 | Platform | Asset | Runtime |
 | --- | --- | --- |
-| Windows 10/11 x64 | `Poetry-0.1.0-beta.1-windows-x64.zip` | WebView2 (ships with Windows) |
-| Linux x86_64 | `Poetry_0.1.0-beta.1_amd64.AppImage` | WebKitGTK 4.1, GTK 3, libsoup 3 |
-| Debian/Ubuntu x86_64 | `poetry_0.1.0-beta.1_amd64.deb` | WebKitGTK 4.1, GTK 3, libsoup 3 |
+| Windows 10/11 x64 | `Poetry-*-windows-x64.zip` | WebView2 (ships with Windows) |
+| Linux x86_64 | `Poetry_*_amd64.AppImage` | WebKitGTK 4.1, GTK 3, libsoup 3 |
+| Debian/Ubuntu x86_64 | `Poetry_*_amd64.deb` | WebKitGTK 4.1, GTK 3, libsoup 3 |
+
+Every release also carries `SHA256SUMS-linux.txt` for the Linux builds.
 
 The Windows binary is unsigned, so SmartScreen may ask for confirmation.
 
@@ -71,7 +73,7 @@ and resize undecorated windows:
 - `Super` + right-drag resizes it.
 - The title bar's own Minimize, Maximize/Restore and Close buttons work.
 
-If you prefer tiling, add a window rule for `class:^(poetry)$` as you would for any other app.
+Poetry is a normal toplevel, so any tiling or float rules you already use apply to it as well.
 
 ### Troubleshooting on Linux
 
@@ -83,7 +85,7 @@ If you prefer tiling, add a window rule for `class:^(poetry)$` as you would for 
 
 ## Build from source
 
-Tauri 2 and Rust 1.77 or newer are required.
+Tauri 2 and Rust 1.87 or newer are required (a Linux dependency uses edition 2024).
 
 ### Arch / Omarchy
 
@@ -114,7 +116,8 @@ cargo build --release
 ```
 
 The UI lives in `ui/` and is embedded into the binary at build time; there is no Node build step.
-`WebView2Loader.dll` must sit next to `poetry.exe` when running a GNU-toolchain build.
+A GNU-toolchain build needs `WebView2Loader.dll` next to `target/release/poetry.exe`; copy it from
+the release zip or the WebView2 SDK.
 
 ### Tests
 
