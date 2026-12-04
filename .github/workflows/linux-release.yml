@@ -22,7 +22,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+          ref: ${{ github.event.release.tag_name || github.sha }}
 
       - name: Install system dependencies
         run: |
@@ -92,11 +92,11 @@ jobs:
                 xorg-server-xvfb xorg-xauth mesa libglvnd \
                 libxcomposite libxdamage libxrandr libxi libxtst libxkbcommon \
                 wayland ttf-dejavu jq >/dev/null
-              appimage=$(ls /dist/*.AppImage | head -1)
-              chmod +x "$appimage"
+              cp /dist/*.AppImage /tmp/poetry.AppImage
+              chmod +x /tmp/poetry.AppImage
               export POETRY_PROFILE=/out/profile
               status=0
-              xvfb-run -a -s "-screen 0 1680x1050x24" "$appimage" --selftest || status=$?
+              xvfb-run -a -s "-screen 0 1680x1050x24" /tmp/poetry.AppImage --selftest || status=$?
               cat "$POETRY_PROFILE/selftest.json" || true
               jq -e ".ok == true" "$POETRY_PROFILE/selftest.json" 2>/dev/null \
                 || grep -q "\"ok\": true" "$POETRY_PROFILE/selftest.json"
