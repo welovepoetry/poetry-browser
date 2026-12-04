@@ -1,9 +1,11 @@
 # Poetry
 
-A customisable desktop browser written in Rust with [Tauri](https://tauri.app). Poetry uses the
-system web engine (WebView2 on Windows, WebKitGTK on Linux), ships with Brave Search, blocks ads
-and trackers by default, and keeps everything — history, bookmarks, settings and an encrypted
-vault — in a local profile with no account, sync or telemetry.
+A customisable desktop browser written in Rust with [Tauri](https://tauri.app). Poetry ships with
+Brave Search, blocks ads and trackers by default, and keeps everything — history, bookmarks,
+settings and an encrypted vault — in a local profile with no account, sync or telemetry.
+
+Poetry uses WebView2 on Windows. On Linux it uses WebKitGTK: the AppImage bundles its own copy so it
+runs out of the box, while a source build links against the system WebKitGTK.
 
 Status: **0.1.0 beta**. The Windows build is tested end to end. Linux builds are produced and
 self-tested by CI from the same source; Linux desktop integration is still young.
@@ -21,32 +23,26 @@ self-tested by CI from the same source; Linux desktop integration is still young
 - Purple-first theming: accent colours, density, corner radius, font scale, tab style, wallpapers,
   custom CSS.
 - Extensions in Poetry's own local manifest format (two built in: Poetry Clean and Focus).
-- Frameless window with its own title bar on Windows.
+- Frameless window with its own title bar.
 
 ## Download
 
 Grab the archive for your system from
 [Releases](https://github.com/welovepoetry/poetry-browser/releases).
 
-| Platform | Asset | Runtime |
+| Platform | Asset | Web engine |
 | --- | --- | --- |
 | Windows 10/11 x64 | `Poetry-*-windows-x64.zip` | WebView2 (ships with Windows) |
-| Linux x86_64 | `Poetry_*_amd64.AppImage` | WebKitGTK 4.1, GTK 3, libsoup 3 |
-| Debian/Ubuntu x86_64 | `Poetry_*_amd64.deb` | WebKitGTK 4.1, GTK 3, libsoup 3 |
+| Linux x86_64 | `Poetry_*_amd64.AppImage` | Bundled WebKitGTK, GTK and GStreamer plugin |
+| Debian/Ubuntu x86_64 | `Poetry_*_amd64.deb` | system WebKitGTK 4.1, GTK 3, libsoup 3 |
 
-Every release also carries `SHA256SUMS-linux.txt` for the Linux builds.
-
-The Windows binary is unsigned, so SmartScreen may ask for confirmation.
+Every release also carries `SHA256SUMS-linux.txt` for the Linux builds. The Windows binary is
+unsigned, so SmartScreen may ask for confirmation.
 
 ## Run on Omarchy Linux
 
-Omarchy is Arch Linux with Hyprland. Install the WebKitGTK runtime once:
-
-```bash
-sudo pacman -S --needed webkit2gtk-4.1 gtk3 libsoup3
-```
-
-Then run the AppImage:
+Omarchy is Arch Linux with Hyprland. The AppImage is the quickest path: it carries its own
+WebKitGTK, so nothing needs to be installed except FUSE 2 for mounting.
 
 ```bash
 mkdir -p ~/Applications && cd ~/Applications
@@ -55,14 +51,16 @@ chmod +x Poetry_0.1.0-beta.1_amd64.AppImage
 ./Poetry_0.1.0-beta.1_amd64.AppImage
 ```
 
-AppImages need FUSE 2. If the file refuses to start, either install it
-(`sudo pacman -S --needed fuse2`) or run it unpacked:
+If the file refuses to start, install FUSE 2 (`sudo pacman -S --needed fuse2`) or run it unpacked:
 
 ```bash
 ./Poetry_0.1.0-beta.1_amd64.AppImage --appimage-extract-and-run
 ```
 
-Arch users can also install the `.deb` contents by hand, but the AppImage is the supported path.
+**About the bundled engine:** the AppImage bundles the WebKitGTK it was built against, so it does
+not pick up Arch's WebKit security updates. For a browser that matters. If you would rather run on
+Arch's own updated WebKitGTK, build from source (below); the resulting binary links the system
+engine and needs `webkit2gtk-4.1`, `gtk3` and `libsoup3`.
 
 ### Window handling on Hyprland
 
@@ -89,6 +87,8 @@ Tauri 2 and Rust 1.87 or newer are required (a Linux dependency uses edition 202
 
 ### Arch / Omarchy
 
+These packages provide the system WebKitGTK and the build toolchain:
+
 ```bash
 sudo pacman -S --needed base-devel git webkit2gtk-4.1 gtk3 libsoup3 librsvg
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -99,9 +99,10 @@ cargo build --release --locked
 ./target/release/poetry
 ```
 
-To build an AppImage or a `.deb` instead:
+To package it as an AppImage or a `.deb` instead, install the bundling helpers first:
 
 ```bash
+sudo pacman -S --needed patchelf fuse2
 cargo install tauri-cli --version "^2" --locked
 cargo tauri build --bundles appimage,deb
 ```
@@ -129,7 +130,8 @@ cargo build --release --locked
 ```
 
 `--selftest` opens a local fixture page, checks the page webview, tab bridge, shields proxy,
-window controls and drag regions, then exits 0 or 1. CI runs it under Xvfb for every Linux release.
+window controls and drag regions, then exits 0 or 1. CI runs the bundled AppImage under Xvfb for
+every Linux release.
 
 ## Keyboard shortcuts
 
@@ -157,6 +159,8 @@ request hosts; it never decrypts TLS.
 - Beta software. The Windows build is verified with automated UI and real-input tests; the Linux
   build is compile- and self-test-verified in CI (X11 under Xvfb) but has not been exercised on a
   Wayland/Hyprland desktop yet.
+- The AppImage bundles WebKitGTK from the Ubuntu 22.04 build image, so it does not receive Arch's
+  engine updates. Build from source to use Arch's WebKitGTK.
 - Ad blocking is host-based with cosmetic rules. It is not a full MITM content blocker.
 - The Windows binary is unsigned.
 - Extensions use Poetry's local manifest format, not Chrome/Firefox extensions.

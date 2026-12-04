@@ -43,21 +43,65 @@ jobs:
         working-directory: src-tauri
         run: cargo build --release --locked
 
-      - name: Self-test the Linux build under Xvfb
+      - name: Bundle AppImage and deb
+        working-directory: src-tauri
+        run: npx --yes @tauri-apps/cli@^2 build --bundles appimage,deb
+
+      - name: Check the AppImage ships Tauri's media plugin
+        working-directory: src-tauri
+        run: |
+          set -euo pipefail
+          appimage=$(ls target/release/bundle/appimage/*.AppImage | head -1)
+          "$appimage" --appimage-extract >/dev/null
+          find squashfs-root -name 'libgsttauriasset.so' -print -quit | grep -q .
+          rm -rf squashfs-root
+
+      - name: Self-test the AppImage under Xvfb
         working-directory: src-tauri
         env:
-          POETRY_PROFILE: ${{ runner.temp }}/poetry-profile
+          POETRY_PROFILE: ${{ runner.temp }}/poetry-appimage-profile
           WEBKIT_DISABLE_COMPOSITING_MODE: "1"
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           set -euo pipefail
-          xvfb-run -a -s "-screen 0 1680x1050x24" ./target/release/poetry --selftest
-          cat "$POETRY_PROFILE/selftest.json"
+          appimage=$(ls target/release/bundle/appimage/*.AppImage | head -1)
+          status=0
+          xvfb-run -a -s "-screen 0 1680x1050x24" "$appimage" --selftest || status=$?
+          cat "$POETRY_PROFILE/selftest.json" || true
           jq -e '.ok == true' "$POETRY_PROFILE/selftest.json"
+          exit "$status"
 
-      - name: Bundle AppImage and deb
-        working-directory: src-tauri
-        run: npx --yes @tauri-apps/cli@^2 build --bundles appimage,deb
+      - name: Verify the AppImage on Arch Linux
+        run: |
+          set -euo pipefail
+          mkdir -p arch-test
+          docker run --rm \
+            -v "$PWD/src-tauri/target/release/bundle/appimage:/dist:ro" \
+            -v "$PWD/arch-test:/out" \
+            -e APPIMAGE_EXTRACT_AND_RUN=1 \
+            -e WEBKIT_DISABLE_COMPOSITING_MODE=1 \
+            -e WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
+            -e LIBGL_ALWAYS_SOFTWARE=1 \
+            archlinux:latest bash -c '
+              set -euo pipefail
+              mkdir -p /tmp/xdg
+              chmod 700 /tmp/xdg
+              export XDG_RUNTIME_DIR=/tmp/xdg
+              pacman -Syu --noconfirm --needed archlinux-keyring >/dev/null
+              pacman -S --noconfirm --needed \
+                xorg-server-xvfb xorg-xauth mesa libglvnd \
+                libxcomposite libxdamage libxrandr libxi libxtst libxkbcommon \
+                wayland ttf-dejavu jq >/dev/null
+              appimage=$(ls /dist/*.AppImage | head -1)
+              chmod +x "$appimage"
+              export POETRY_PROFILE=/out/profile
+              status=0
+              xvfb-run -a -s "-screen 0 1680x1050x24" "$appimage" --selftest || status=$?
+              cat "$POETRY_PROFILE/selftest.json" || true
+              jq -e ".ok == true" "$POETRY_PROFILE/selftest.json" 2>/dev/null \
+                || grep -q "\"ok\": true" "$POETRY_PROFILE/selftest.json"
+              exit "$status"
+            '
 
       - name: Write checksums
         working-directory: src-tauri/target/release/bundle
@@ -75,6 +119,7 @@ jobs:
             src-tauri/target/release/bundle/appimage/*.AppImage
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/SHA256SUMS-linux.txt
+            arch-test/profile/selftest.json
 
       - name: Attach to the GitHub release
         if: github.event_name == 'release' || inputs.tag != ''

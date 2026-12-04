@@ -20,6 +20,13 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["icons/icon-32.png", "icons/icon-128.png", "icons/icon-256.png", "icons/icon.ico", "icons/icon.png"]
+    "icon": ["icons/icon-32.png", "icons/icon-128.png", "icons/icon-256.png", "icons/icon.ico", "icons/icon.png"],
+    "shortDescription": "A customisable Rust browser",
+    "longDescription": "Poetry is a Tauri browser with Brave Search by default, host-level shields, an encrypted local vault and no telemetry.",
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      }
+    }
   }
 }
