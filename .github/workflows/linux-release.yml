@@ -117,11 +117,8 @@ jobs:
               export XDG_RUNTIME_DIR=/tmp/xdg
               pacman -Syu --noconfirm --needed archlinux-keyring >/dev/null
               pacman -S --noconfirm --needed \
-                xorg-server-xvfb xorg-xauth mesa libglvnd jq \
-                fontconfig freetype2 harfbuzz libepoxy glib2 alsa-lib libcups \
-                libx11 libxext libxrender libxfixes libxcb \
-                libxcomposite libxdamage libxrandr libxi libxtst libxkbcommon \
-                wayland ttf-dejavu >/dev/null
+                xorg-server-xvfb xorg-xauth mesa libglvnd jq gtk3 \
+                alsa-lib libcups ttf-dejavu >/dev/null
               cp /dist/*.AppImage /tmp/poetry.AppImage
               chmod +x /tmp/poetry.AppImage
               export POETRY_PROFILE=/out/profile
