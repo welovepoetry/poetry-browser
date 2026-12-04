@@ -1,0 +1,9 @@
+{
+  "identifier": "poetry-page-bridge",
+  "description": "Remote page webviews may call the tab-token-protected page_event command. No core or plugin permissions are granted.",
+  "webviews": ["page-*"],
+  "remote": {
+    "urls": ["http://*/*", "https://*/*"]
+  },
+  "permissions": []
+}

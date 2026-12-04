@@ -1,0 +1,12 @@
+# Rust build output
+/src-tauri/target/
+
+# Tauri generates these from capabilities for editor autocomplete
+/src-tauri/gen/schemas/
+
+# Local release archives
+*.zip
+
+# Tooling caches
+__pycache__/
+*.pyc

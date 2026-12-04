@@ -1,0 +1,16 @@
+{
+  "id": "focus",
+  "name": "Focus",
+  "version": "1.0.0",
+  "description": "Hides recommendation rails on a few busy sites so the thing you came for gets the room.",
+  "author": "Poetry",
+  "matches": ["*://*.youtube.com/*", "*://*.reddit.com/*", "*://*.medium.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*", "*://*.reddit.com/*", "*://*.medium.com/*"],
+      "css": ["focus.css"],
+      "run_at": "document_start"
+    }
+  ],
+  "toolbar": "panel.html"
+}

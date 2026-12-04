@@ -1,0 +1,10 @@
+{
+  "identifier": "poetry-chrome",
+  "description": "Poetry's local chrome UI: state events, window events and the app command bridge.",
+  "webviews": ["chrome"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:allow-start-dragging"
+  ]
+}

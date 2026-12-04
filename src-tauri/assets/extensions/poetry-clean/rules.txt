@@ -1,0 +1,6 @@
+! Poetry Clean — optional network rules
+||px.ads.linkedin.com^
+||analytics.tiktok.com^
+||connect.facebook.net/en_US/fbevents.js
+||static.hotjar.com^$third-party
+||script.hotjar.com^$third-party

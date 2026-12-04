@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 13px/1.5 "Segoe UI", system-ui, sans-serif; color: #f3e9fb; background: #170b22; }
+  h1 { margin: 0 0 4px; font: 600 18px/1.2 "Iowan Old Style", Georgia, serif; color: #e9c8ff; }
+  p { margin: 0 0 12px; color: #b9a6c8; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.09); }
+  .v { color: #c084fc; font-variant-numeric: tabular-nums; }
+  button { width: 100%; margin-top: 12px; padding: 9px 12px; border: 1px solid rgba(192,132,252,.4); border-radius: 10px; color: #f5e9ff; background: rgba(84,5,105,.55); cursor: pointer; font: inherit; }
+  button:hover { background: rgba(84,5,105,.85); }
+</style>
+</head>
+<body>
+  <h1>Poetry Clean</h1>
+  <p>Quietly removes the page furniture that gets in the way.</p>
+  <div class="row"><span>Cookie walls</span><span class="v">on</span></div>
+  <div class="row"><span>Newsletter nags</span><span class="v">on</span></div>
+  <div class="row"><span>Trackers</span><span class="v">5 hosts</span></div>
+  <button onclick="parent.postMessage({type:'poetry-toast', text:'Poetry Clean is already active on this page.'}, '*')">Run a sweep now</button>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* Focus — recommendation rails only, never the main content. */
+ytd-rich-shelf-renderer[is-shelf],
+ytd-reel-shelf-renderer,
+#secondary #related,
+#secondary ytd-watch-next-secondary-results-renderer {
+  display: none !important;
+}
+
+@media (min-width: 1200px) {
+  ytd-watch-flexy #primary {
+    max-width: none !important;
+  }
+}
+
+/* Reddit: collapse the right rail, keep the feed. */
+reddit-sidebar-app,
+[data-testid="frontpage-sidebar"] {
+  display: none !important;
+}
+
+/* Medium: strip the membership rail, keep the story. */
+[data-testid="storyRightRail"],
+aside[aria-label="More from Medium"] {
+  display: none !important;
+}

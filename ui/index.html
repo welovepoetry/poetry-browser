@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Poetry</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="booting">
+  <div id="wallpaper" class="wallpaper" aria-hidden="true">
+    <div class="wall-aurora"><i></i><i></i><i></i></div>
+    <div class="wall-grid"></div>
+    <div class="wall-glow"></div>
+  </div>
+  <video id="wall-video" class="wall-video" muted loop playsinline preload="metadata"></video>
+  <img id="wall-image" class="wall-image" alt="">
+  <div class="wall-scrim" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="shell" class="shell">
+    <header id="topbar" class="topbar">
+      <div class="tabstrip" data-tauri-drag-region>
+        <div id="brand" class="brand" data-tauri-drag-region="deep" title="Drag to move — double-click to maximize">
+          <button id="brand-home" class="brand-mark" title="New tab — Ctrl+T" aria-label="New tab"><span>P</span></button>
+          <span class="brand-word">Poetry</span>
+        </div>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Tabs" data-tauri-drag-region></div>
+        <button id="new-tab" class="new-tab" title="New tab — Ctrl+T" aria-label="New tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="tabstrip-spacer" data-tauri-drag-region></div>
+        <div class="window-controls" role="group" aria-label="Window controls">
+          <button id="win-min" class="window-button" title="Minimize" aria-label="Minimize window">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5h10"/></svg>
+          </button>
+          <button id="win-max" class="window-button" title="Maximize" aria-label="Maximize window">
+            <svg class="glyph-max" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.2"/></svg>
+            <svg class="glyph-restore" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.6 5.6V3.4h7v7h-2.2"/><rect x="3.4" y="5.6" width="7" height="7" rx="1.2"/></svg>
+          </button>
+          <button id="win-close" class="window-button close" title="Close" aria-label="Close window">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="nav-cluster" role="group" aria-label="Navigation">
+          <button id="back" class="icon-button" title="Back — Alt+Left" aria-label="Back">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-7-7 7 7 7"/></svg>
+          </button>
+          <button id="forward" class="icon-button" title="Forward — Alt+Right" aria-label="Forward" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-7 7 7-7 7"/></svg>
+          </button>
+          <button id="reload" class="icon-button" title="Reload — Ctrl+R" aria-label="Reload">
+            <svg class="icon-reload" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+            <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+
+        <form id="omnibox-form" class="omnibox-form" autocomplete="off">
+          <div id="omnibox" class="omnibox">
+            <span id="security" class="security" title="Secure connection">
+              <svg class="icon-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <svg class="icon-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+            </span>
+            <input id="url-input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Search Brave or enter an address" aria-label="Address and search">
+            <button id="bookmark-star" class="star" type="button" title="Bookmark this page — Ctrl+D" aria-label="Bookmark this page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.9-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.9L12 3.6Z"/></svg>
+            </button>
+            <span id="ai-badge" class="ai-badge" hidden>+AI</span>
+            <span class="omni-hint" aria-hidden="true">Ctrl L</span>
+          </div>
+        </form>
+
+        <div class="tool-cluster" role="group" aria-label="Poetry tools">
+          <button id="shield-button" class="pill shield-pill" title="Poetry Shields" aria-label="Shields">
+            <span class="shield-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v6c0 5-3.5 8.2-8 9-4.5-.8-8-4-8-9V6l8-3Z"/><path d="m8.7 12 2.2 2.2 4.4-4.6"/></svg>
+            </span>
+            <span id="shield-count" class="shield-count">0</span>
+          </button>
+          <button id="vault-button" class="icon-button vault-button" title="Poetry Vault" aria-label="Vault">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="m12 12 7 7m-3-3 2-2m-4-2 2-2"/></svg>
+            <span id="vault-dot" class="vault-dot" hidden></span>
+          </button>
+          <button id="mode-button" class="pill mode-pill" title="Performance mode" aria-label="Performance mode">
+            <span id="mode-glyph" class="mode-glyph"></span>
+            <span id="mode-label">Normal</span>
+          </button>
+          <button id="menu-button" class="icon-button" title="Menu" aria-label="Menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="bookmarks-bar" class="bookmarks-bar" hidden></div>
+      <div id="progress" class="progress"><span></span></div>
+    </header>
+
+    <main id="surface" class="surface" aria-live="polite"></main>
+  </div>
+
+  <div id="popover-root" class="popover-root"></div>
+  <div id="modal-root" class="modal-root"></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

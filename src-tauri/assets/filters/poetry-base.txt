@@ -1,0 +1,61 @@
+! Title: Poetry Base
+! Description: Extra ad, popup, telemetry and annoyance rules curated for Poetry.
+! Homepage: https://poetry.browser
+! License: CC0-1.0
+!
+! --- Ad networks and page takeovers -----------------------------------------
+||adnxs.com^
+||adsrvr.org^
+||amazon-adsystem.com^
+||appnexus.com^
+||criteo.com^
+||criteo.net^
+||facebook.net^$third-party
+||googleadservices.com^
+||googlesyndication.com^
+||moatads.com^
+||outbrain.com^
+||pubmatic.com^
+||rubiconproject.com^
+||scorecardresearch.com^
+||taboola.com^
+||zedo.com^
+!
+! --- Popups and push-nag scripts ---------------------------------------------
+||pushcrew.com^
+||pushengage.com^
+||onesignal.com^$third-party
+||sweetalert2.all.min.js$third-party
+!
+! --- Session replay and aggressive telemetry --------------------------------
+||fullstory.com^
+||hotjar.com^
+||inspectlet.com^
+||luckyorange.com^
+||mouseflow.com^
+||smartlook.com^
+!
+! --- Common annoyance frames ------------------------------------------------
+##.newsletter-popup
+##.newsletter-modal
+##.cookie-wall
+##[id^="cookie-banner"]
+##[class^="cookie-banner"]
+##[aria-label="Cookie banner"]
+##[id^="onetrust-consent"]
+##.cc-window
+##.fc-consent-root
+!
+! --- Sponsored slots ---------------------------------------------------------
+##[data-ad]
+##[data-advertisement]
+##[data-sponsored]
+##.ad-slot
+##.ad-unit
+##.advert
+##.sponsored-post
+!
+! --- Poetry house rules ------------------------------------------------------
+! Keep first-party search and docs working everywhere.
+@@||search.brave.com^
+@@||support.brave.com^

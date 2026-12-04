@@ -1,0 +1,17 @@
+/* Poetry Clean — cosmetic portion. Kept deliberately narrow. */
+[class*="cookie-wall"],
+[id*="cookie-wall"],
+[class*="cookie-banner"],
+[id*="cookie-banner"],
+[class*="consent-banner"],
+[class*="newsletter-popup"],
+[class*="newsletter-modal"],
+[class*="paywall-modal"],
+[data-testid="cookie-banner"],
+[aria-label="Cookie banner"] {
+  display: none !important;
+}
+
+body.poetry-clean-scroll {
+  overflow: auto !important;
+}
