@@ -442,9 +442,8 @@ body.page-mode .surface {
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
   height: 36px;
-  padding: 0 10px 0 2px;
+  padding: 0 10px;
   flex: 0 0 auto;
   color: var(--text);
   opacity: 0.96;
