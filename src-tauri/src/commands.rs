@@ -257,7 +257,7 @@ pub fn handle(app: &AppHandle, state: &AppState, cmd: &str, args: &Value) -> Res
         "shields_import" => {
             let picked = rfd::FileDialog::new()
                 .add_filter("Filter list", &["txt"])
-                .set_title("Import a Poetry filter list")
+                .set_title("Import a filter list")
                 .pick_file();
             let Some(path) = picked else {
                 return Ok(json!({"cancelled": true}));

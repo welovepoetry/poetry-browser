@@ -1096,7 +1096,7 @@ fn on_title(app: &AppHandle, label: &str, title: &str) {
     let active = state.browser.lock().map(|b| b.active_id()).unwrap_or(0);
     if active == id {
         if let Some(window) = app.get_window("main") {
-            let _ = window.set_title(&format!("{} — Poetry", title));
+            let _ = window.set_title(title);
         }
     }
     state.emit(app);
@@ -1119,7 +1119,7 @@ pub fn on_page_event(app: &AppHandle, tab_id: u64, kind: &str, payload: Value) -
                 let active = state.browser.lock().map(|b| b.active_id()).unwrap_or(0);
                 if active == tab_id {
                     if let Some(window) = app.get_window("main") {
-                        let _ = window.set_title(&format!("{title} — Poetry"));
+                        let _ = window.set_title(&title);
                     }
                 }
                 state.emit(app);

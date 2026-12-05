@@ -165,7 +165,6 @@ fn resolve_profile(app: &AppHandle) -> Result<PathBuf, Box<dyn std::error::Error
 
 fn create_window(app: &mut tauri::App, ui_token: &str) -> Result<(), Box<dyn std::error::Error>> {
     let window = WindowBuilder::new(app, "main")
-        .title("Poetry")
         .inner_size(1440.0, 900.0)
         .min_inner_size(1000.0, 650.0)
         .decorations(false)
