@@ -490,12 +490,6 @@ body.page-mode .surface {
   text-shadow: 0 1px 8px rgba(255, 255, 255, 0.4);
 }
 
-.brand-word {
-  font-family: var(--display);
-  font-size: calc(16px * var(--font-scale, 1));
-  letter-spacing: 0.01em;
-}
-
 .tabs {
   display: flex;
   align-items: flex-end;
