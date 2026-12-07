@@ -1363,7 +1363,15 @@ pub fn on_page_event(app: &AppHandle, tab_id: u64, kind: &str, payload: Value) -
                     toast(app, "Too many popups from this page.");
                     return Ok(());
                 }
-                open_url_new_tab(app, &url);
+                // This handler can run on the WebView2 IPC thread, where
+                // building a webview would deadlock; open the tab off-thread.
+                let app = app.clone();
+                if let Err(e) = std::thread::Builder::new()
+                    .name("poetry-popup".into())
+                    .spawn(move || open_url_new_tab(&app, &url))
+                {
+                    log_line(&state.profile, &format!("popup worker could not start: {e}"));
+                }
             }
         }
         _ => {}
