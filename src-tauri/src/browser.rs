@@ -355,6 +355,9 @@ pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) {
     let spawned = std::thread::Builder::new()
         .name(format!("poetry-page-{id}"))
         .spawn(move || {
+            // Clear the reservation even if the webview builder panics, so the
+            // tab does not stay permanently unable to open a page.
+            let _job = PageJobGuard { app: app.clone(), id };
             let Some(state) = app.try_state::<AppState>() else {
                 return;
             };
@@ -370,28 +373,48 @@ pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) {
             let Some(state) = app.try_state::<AppState>() else {
                 return;
             };
-            state.finish_page_job(id);
-            match result {
-                Ok(()) => {
-                    apply_layout(&app, &state, true);
-                    state.emit(&app);
-                }
-                Err(e) => {
-                    log_line(&state.profile, &format!("page {id} failed: {e}"));
-                    if let Ok(mut browser) = state.browser.lock() {
-                        if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
-                            tab.loading = false;
-                            tab.webview_ready = false;
-                        }
-                    }
-                    toast(&app, "Poetry could not open that page.");
-                    state.emit(&app);
-                }
+            if let Err(e) = result {
+                log_line(&state.profile, &format!("page {id} failed: {e}"));
+                reset_failed_tab(&state, id);
+                apply_layout(&app, &state, false);
+                toast(&app, "Poetry could not open that page. Try again from the address bar.");
+                state.emit(&app);
+                state.save_session();
+            } else {
+                apply_layout(&app, &state, true);
+                state.emit(&app);
             }
         });
     if spawned.is_err() {
         state.finish_page_job(id);
         log_line(&state.profile, "page worker could not start");
+    }
+}
+
+struct PageJobGuard {
+    app: AppHandle,
+    id: u64,
+}
+
+impl Drop for PageJobGuard {
+    fn drop(&mut self) {
+        if let Some(state) = self.app.try_state::<AppState>() {
+            state.finish_page_job(self.id);
+        }
+    }
+}
+
+/// A page build failed, so show the new tab page again instead of a blank
+/// content area. The typed address stays in `input`, so Enter retries it.
+fn reset_failed_tab(state: &AppState, id: u64) {
+    if let Ok(mut browser) = state.browser.lock() {
+        if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
+            tab.loading = false;
+            tab.webview_ready = false;
+            tab.suspended = false;
+            tab.url.clear();
+            tab.title = "New tab".into();
+        }
     }
 }
 
