@@ -264,7 +264,7 @@ pub fn startup(app: &AppHandle, state: &AppState) {
         .unwrap_or_default();
     if !url.is_empty() {
         state.shields.set_active_url(&url);
-        if let Err(e) = ensure_page(app, state, index) {
+        if let Err(e) = ensure_page_blocking(app, state, index) {
             log_line(&state.profile, &format!("page startup failed: {e}"));
             toast(app, "Poetry could not restore the last page.");
         }
@@ -325,7 +325,81 @@ fn build_builder(
     Ok(builder)
 }
 
-pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) -> Result<(), String> {
+/// Ask for the page webview of the tab at `index` to exist.
+///
+/// Building a child WebView2 while the chrome webview is still delivering the
+/// IPC call that triggered the navigation deadlocks: `Window::add_child` wants
+/// the event loop to create the webview, but the loop is blocked inside the
+/// IPC callback, so the call never returns, the command never replies and the
+/// page never appears. Every caller of this function runs on that IPC thread,
+/// so the build is handed to a worker instead; the event loop can then create
+/// the webview after the callback unwinds.
+pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) {
+    let id = match state.browser.lock() {
+        Ok(browser) => match browser.tabs.get(index) {
+            Some(tab) => tab.id,
+            None => return,
+        },
+        Err(_) => return,
+    };
+    if app.get_webview(&page_label(id)).is_some() {
+        if let Ok(mut browser) = state.browser.lock() {
+            if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
+                tab.webview_ready = true;
+                tab.suspended = false;
+            }
+        }
+        return;
+    }
+    if !state.begin_page_job(id) {
+        return;
+    }
+    let app = app.clone();
+    let spawned = std::thread::Builder::new()
+        .name(format!("poetry-page-{id}"))
+        .spawn(move || {
+            let Some(state) = app.try_state::<AppState>() else {
+                return;
+            };
+            let index = state
+                .browser
+                .lock()
+                .ok()
+                .and_then(|b| b.tabs.iter().position(|t| t.id == id));
+            let result = match index {
+                Some(index) => ensure_page_blocking(&app, &state, index),
+                None => Ok(()),
+            };
+            let Some(state) = app.try_state::<AppState>() else {
+                return;
+            };
+            state.finish_page_job(id);
+            match result {
+                Ok(()) => {
+                    apply_layout(&app, &state, true);
+                    state.emit(&app);
+                    state.save_session();
+                }
+                Err(e) => {
+                    log_line(&state.profile, &format!("page {id} failed: {e}"));
+                    if let Ok(mut browser) = state.browser.lock() {
+                        if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
+                            tab.loading = false;
+                            tab.webview_ready = false;
+                        }
+                    }
+                    toast(&app, "Poetry could not open that page.");
+                    state.emit(&app);
+                }
+            }
+        });
+    if spawned.is_err() {
+        state.finish_page_job(id);
+        log_line(&state.profile, "page worker could not start");
+    }
+}
+
+fn ensure_page_blocking(app: &AppHandle, state: &AppState, index: usize) -> Result<(), String> {
     let (id, url, title, zoom) = {
         let browser = state.browser.lock().map_err(|e| e.to_string())?;
         let tab = browser.tabs.get(index).ok_or("tab not found")?;
@@ -344,6 +418,7 @@ pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) -> Result<()
         }
         return Ok(());
     }
+    log_line(&state.profile, &format!("ensure_page: creating {label}"));
 
     let settings = state.settings_clone();
     let payloads = state
@@ -387,8 +462,15 @@ pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) -> Result<()
         LogicalPosition::new(0.0, chrome_h),
         LogicalSize::new(w.max(1.0), page_h),
     ) {
-        Ok(wv) => wv,
+        Ok(wv) => {
+            log_line(&state.profile, &format!("ensure_page: {label} created"));
+            wv
+        }
         Err(e) => {
+            log_line(
+                &state.profile,
+                &format!("ensure_page: {label} add_child failed: {e}"),
+            );
             let fallback = build_builder(app, &label, &url, init, None, None)?;
             let wv = window
                 .add_child(
@@ -411,6 +493,16 @@ pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) -> Result<()
     };
     let _ = webview.set_zoom(zoom);
     let _ = webview.hide();
+    let still_open = state
+        .browser
+        .lock()
+        .map(|b| b.tabs.iter().any(|t| t.id == id))
+        .unwrap_or(true);
+    if !still_open {
+        // The tab was closed while this worker waited for the event loop.
+        close_webview(app, state, id);
+        return Ok(());
+    }
     if let Ok(mut browser) = state.browser.lock() {
         if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
             tab.webview_ready = true;
@@ -451,7 +543,8 @@ fn navigate_webview(app: &AppHandle, state: &AppState, index: usize) -> Result<(
             return Ok(());
         }
     }
-    ensure_page(app, state, index)
+    ensure_page(app, state, index);
+    Ok(())
 }
 
 pub fn navigate(app: &AppHandle, state: &AppState, input: &str) -> Result<(), String> {
@@ -484,7 +577,11 @@ pub fn navigate(app: &AppHandle, state: &AppState, input: &str) -> Result<(), St
         index
     };
     state.shields.set_active_url(&parsed.url);
-    navigate_webview(app, state, index)?;
+    let nav_result = navigate_webview(app, state, index);
+    if let Err(e) = &nav_result {
+        log_line(&state.profile, &format!("navigate failed for {index}: {e}"));
+    }
+    nav_result?;
     apply_layout(app, state, true);
     state.emit(app);
     state.save_session();
@@ -521,7 +618,7 @@ pub fn open_url_new_tab(app: &AppHandle, url: &str) {
         browser.active
     };
     state.shields.set_active_url(url);
-    if let Err(e) = ensure_page(app, &state, index) {
+    if let Err(e) = ensure_page_blocking(app, &state, index) {
         log_line(&state.profile, &format!("popup tab failed: {e}"));
         toast(app, "Poetry could not open that link in a tab.");
     }
@@ -602,7 +699,7 @@ pub fn switch_tab(app: &AppHandle, state: &AppState, id: u64) -> Result<(), Stri
         .unwrap_or_default();
     state.shields.set_active_url(&url);
     if !url.is_empty() {
-        ensure_page(app, state, index)?;
+        ensure_page(app, state, index);
     }
     apply_layout(app, state, true);
     state.emit(app);

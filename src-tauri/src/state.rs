@@ -14,6 +14,7 @@ use crate::vault::Vault;
 
 pub struct AppState {
     pub profile: PathBuf,
+    pub page_jobs: Mutex<std::collections::HashSet<u64>>,
     pub ui_token: String,
     pub bridge_port: u16,
     pub bridge_tokens: crate::bridge::TokenMap,
@@ -51,6 +52,7 @@ impl AppState {
     ) -> Self {
         Self {
             profile,
+            page_jobs: Mutex::new(std::collections::HashSet::new()),
             ui_token,
             bridge_port,
             bridge_tokens,
@@ -169,6 +171,20 @@ impl AppState {
     pub fn save_settings(&self) {
         if let Ok(s) = self.settings.lock() {
             let _ = s.save(&self.profile);
+        }
+    }
+
+    /// Reserve the right to build the page webview for `tab_id`.
+    /// Returns false when another worker already owns the build, so two
+    /// navigations in quick succession cannot race the same webview label.
+    pub fn begin_page_job(&self, tab_id: u64) -> bool {
+        let mut jobs = self.page_jobs.lock().unwrap_or_else(|e| e.into_inner());
+        jobs.insert(tab_id)
+    }
+
+    pub fn finish_page_job(&self, tab_id: u64) {
+        if let Ok(mut jobs) = self.page_jobs.lock() {
+            jobs.remove(&tab_id);
         }
     }
 
