@@ -331,9 +331,11 @@ fn build_builder(
 /// IPC call that triggered the navigation deadlocks: `Window::add_child` wants
 /// the event loop to create the webview, but the loop is blocked inside the
 /// IPC callback, so the call never returns, the command never replies and the
-/// page never appears. Every caller of this function runs on that IPC thread,
-/// so the build is handed to a worker instead; the event loop can then create
-/// the webview after the callback unwinds.
+/// page never appears. Commands call this from that IPC thread, so the build is
+/// handed to a worker instead; the event loop can then create the webview after
+/// the callback unwinds. The blocking variant below is for the two callers that
+/// are safe to build inline: app startup (before the event loop runs) and popup
+/// tabs (already on their own thread).
 pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) {
     let id = match state.browser.lock() {
         Ok(browser) => match browser.tabs.get(index) {
@@ -343,12 +345,7 @@ pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) {
         Err(_) => return,
     };
     if app.get_webview(&page_label(id)).is_some() {
-        if let Ok(mut browser) = state.browser.lock() {
-            if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
-                tab.webview_ready = true;
-                tab.suspended = false;
-            }
-        }
+        mark_page_ready(state, id);
         return;
     }
     if !state.begin_page_job(id) {
@@ -378,7 +375,6 @@ pub fn ensure_page(app: &AppHandle, state: &AppState, index: usize) {
                 Ok(()) => {
                     apply_layout(&app, &state, true);
                     state.emit(&app);
-                    state.save_session();
                 }
                 Err(e) => {
                     log_line(&state.profile, &format!("page {id} failed: {e}"));
@@ -410,15 +406,11 @@ fn ensure_page_blocking(app: &AppHandle, state: &AppState, index: usize) -> Resu
     }
     let label = page_label(id);
     if app.get_webview(&label).is_some() {
-        if let Ok(mut browser) = state.browser.lock() {
-            if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
-                tab.webview_ready = true;
-                tab.suspended = false;
-            }
-        }
+        mark_page_ready(state, id);
         return Ok(());
     }
     log_line(&state.profile, &format!("ensure_page: creating {label}"));
+    set_page_loading(state, id);
 
     let settings = state.settings_clone();
     let payloads = state
@@ -493,24 +485,42 @@ fn ensure_page_blocking(app: &AppHandle, state: &AppState, index: usize) -> Resu
     };
     let _ = webview.set_zoom(zoom);
     let _ = webview.hide();
-    let still_open = state
+    let current = state
         .browser
         .lock()
-        .map(|b| b.tabs.iter().any(|t| t.id == id))
-        .unwrap_or(true);
-    if !still_open {
+        .ok()
+        .and_then(|b| b.tabs.iter().find(|t| t.id == id).map(|t| t.url.clone()));
+    let Some(current) = current else {
         // The tab was closed while this worker waited for the event loop.
         close_webview(app, state, id);
         return Ok(());
+    };
+    // A second navigation can arrive while the webview was being built; the
+    // builder started on the old URL, so hand the newer one to the webview now.
+    if !current.is_empty() && current != url {
+        if let Ok(parsed) = Url::parse(&current) {
+            let _ = webview.navigate(parsed);
+        }
     }
+    mark_page_ready(state, id);
+    Ok(())
+}
+
+fn mark_page_ready(state: &AppState, id: u64) {
     if let Ok(mut browser) = state.browser.lock() {
         if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
             tab.webview_ready = true;
             tab.suspended = false;
+        }
+    }
+}
+
+fn set_page_loading(state: &AppState, id: u64) {
+    if let Ok(mut browser) = state.browser.lock() {
+        if let Some(tab) = browser.tabs.iter_mut().find(|t| t.id == id) {
             tab.loading = true;
         }
     }
-    Ok(())
 }
 
 fn close_webview(app: &AppHandle, state: &AppState, id: u64) {

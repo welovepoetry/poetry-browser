@@ -1618,6 +1618,16 @@
       return;
     }
 
+    var hint = target.closest('[data-nt-hint]');
+    if (hint) {
+      var field = $('#nt-input');
+      if (field) {
+        field.value = hint.dataset.ntHint || '';
+        field.focus();
+      }
+      return;
+    }
+
     var nav = target.closest('[data-nav]');
     if (nav) {
       event.preventDefault();

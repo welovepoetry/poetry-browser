@@ -183,9 +183,8 @@ impl AppState {
     }
 
     pub fn finish_page_job(&self, tab_id: u64) {
-        if let Ok(mut jobs) = self.page_jobs.lock() {
-            jobs.remove(&tab_id);
-        }
+        let mut jobs = self.page_jobs.lock().unwrap_or_else(|e| e.into_inner());
+        jobs.remove(&tab_id);
     }
 
     pub fn page_token_ok(&self, tab_id: u64, token: &str) -> bool {
